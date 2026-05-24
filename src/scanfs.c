@@ -48,6 +48,7 @@ static unsigned int node_id;
 static int node_counts[NUM_NODE_TYPES];
 static int64 size_counts[NUM_NODE_TYPES];
 static int stat_count = 0;
+static gint64 last_gui_update = 0;
 
 
 /* Official stat function. Returns 0 on success, -1 on error */
@@ -171,8 +172,12 @@ process_dir( const char *dir, GNode *dnode )
 
 		free( dir_entries[i] ); /* !xfree */
 
-		/* Keep the user interface responsive */
-		gui_update( );
+		/* Keep the user interface responsive, rate-limited to ~60fps */
+		gint64 now = g_get_monotonic_time( );
+		if (now - last_gui_update >= 16000) {
+			gui_update( );
+			last_gui_update = now;
+		}
 	}
 
 	free( dir_entries ); /* !xfree */

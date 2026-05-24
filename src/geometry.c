@@ -699,10 +699,11 @@ mapv_init_recursive( GNode *dnode )
 		block = NEW(struct MapVBlock);
 		block->node = node;
 		block->area = area;
-		G_LIST_APPEND(block_list, block);
+		G_LIST_PREPEND(block_list, block);
 
 		node = node->next;
 	}
+	block_list = g_list_reverse( block_list );
 
 	/* The blocks are going to have a total area greater than the
 	 * directory can provide, so they'll have to be scaled down */
@@ -721,7 +722,7 @@ mapv_init_recursive( GNode *dnode )
 			row = NEW(struct MapVRow);
 			row->first_block = block;
 			row->area = 0.0;
-			G_LIST_APPEND(row_list, row);
+			G_LIST_PREPEND(row_list, row);
 		}
 
 		/* Add block to row */
@@ -739,6 +740,7 @@ mapv_init_recursive( GNode *dnode )
 
 		block_llink = block_llink->next;
 	}
+	row_list = g_list_reverse( row_list );
 
 	/* Third pass - optimize layout */
 	/* Note to self: write layout optimization routine sometime */
