@@ -995,8 +995,10 @@ pan_step_cb( Morph *unused )
 
 /* "Post-callback" for pan_end_cb( ), called exactly one frame later */
 static void
-post_pan_end( GNode *node )
+post_pan_end( void *data )
 {
+	GNode *node = data;
+
 	/* Inform geometry module of camera pan completion */
 	geometry_camera_pan_finished( );
 
@@ -1127,16 +1129,17 @@ camera_look_at( GNode *node )
 
 /* Helper function for treev_look_at_lpan( ) */
 static void
-lpan_stage2( void **data )
+lpan_stage2( void *data )
 {
 	GNode *node;
 	double pan_time;
+	void **args = data;
 
 	geometry_camera_pan_finished( );
 
-	node = (GNode *)data[0];
-	pan_time = *((double *)data[1]);
-	xfree( data );
+	node = (GNode *)args[0];
+	pan_time = *((double *)args[1]);
+	xfree( args );
 
 	camera_look_at_full( node, MORPH_SIGMOID, pan_time );
 }

@@ -223,6 +223,12 @@ dirtree_entry_new( GNode *dnode )
 		name = _("/. (root)");
 	expanded = g_node_depth( dnode ) <= 2;
 
+	/* Note: unlike the old GtkCTree, GtkTreeView does not expand new
+	 * rows automatically, so the expansion is only applied here if
+	 * the row already has children in the view. This matters for the
+	 * root entry, which is created before its contents have been
+	 * scanned; its expansion is deferred until after the scan (see
+	 * scanfs( )) */
 	DIR_NODE_DESC(dnode)->tnode = gui_tree_node_add( dir_tree_w, parent_tnode, dir_colexp_mini_icons, name, expanded, dnode );
 }
 

@@ -69,13 +69,13 @@ static const char usage_summary[] = __("\n"
 
 /* Helper function for fsv_set_mode( ) */
 static void
-initial_camera_pan( char *mesg )
+initial_camera_pan( void *mesg )
 {
 	/* To prevent root_dnode from appearing twice in a row at
 	 * the bottom of the node history stack */
 	G_LIST_PREPEND(globals.history, NULL);
 
-	if (!strcmp( mesg, "new_fs" )) {
+	if (!strcmp( (const char *)mesg, "new_fs" )) {
 		/* First look at new filesystem */
 		camera_look_at_full( root_dnode, MORPH_SIGMOID, 4.0 );
 	}
@@ -299,7 +299,15 @@ main( int argc, char **argv )
 	GtkApplication *app = gtk_application_new("com.github.jabl.fsv",
 	    MY_G_APPLICATION_FLAGS);
 	g_signal_connect(app, "activate", G_CALLBACK (window_init), &fid);
-	int status = g_application_run(G_APPLICATION (app), argc, argv);
+
+	/* The command line has already been fully parsed above, so give
+	 * GApplication only the program name. Otherwise it would try to
+	 * parse the options again (rejecting e.g. --treev as an unknown
+	 * option), and would treat the root directory argument as a file
+	 * to open, which it cannot do because the application was not
+	 * created with G_APPLICATION_HANDLES_OPEN. */
+	char *app_argv[] = { argv[0], NULL };
+	int status = g_application_run(G_APPLICATION (app), 1, app_argv);
 	g_object_unref(app);
 
 	return status;
