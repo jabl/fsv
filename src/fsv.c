@@ -299,7 +299,15 @@ main( int argc, char **argv )
 	GtkApplication *app = gtk_application_new("com.github.jabl.fsv",
 	    MY_G_APPLICATION_FLAGS);
 	g_signal_connect(app, "activate", G_CALLBACK (window_init), &fid);
-	int status = g_application_run(G_APPLICATION (app), argc, argv);
+
+	/* The command line has already been fully parsed above, so give
+	 * GApplication only the program name. Otherwise it would try to
+	 * parse the options again (rejecting e.g. --treev as an unknown
+	 * option), and would treat the root directory argument as a file
+	 * to open, which it cannot do because the application was not
+	 * created with G_APPLICATION_HANDLES_OPEN. */
+	char *app_argv[] = { argv[0], NULL };
+	int status = g_application_run(G_APPLICATION (app), 1, app_argv);
 	g_object_unref(app);
 
 	return status;
