@@ -179,7 +179,7 @@ gui_box_set_packing( GtkWidget *box_w, boolean expand, boolean fill, boolean sta
 
 /* The standard button widget */
 GtkWidget *
-gui_button_add( GtkWidget *parent_w, const char *label, void (*callback)( ), void *callback_data )
+gui_button_add( GtkWidget *parent_w, const char *label, GCallback callback, void *callback_data )
 {
 	GtkWidget *button_w;
 
@@ -195,7 +195,7 @@ gui_button_add( GtkWidget *parent_w, const char *label, void (*callback)( ), voi
 
 /* Creates a button with a pixbuf prepended to the label */
 GtkWidget *
-gui_button_with_pixbuf_xpm_add(GtkWidget *parent_w, const char **xpm_data, const char *label, void (*callback)( ), void *callback_data)
+gui_button_with_pixbuf_xpm_add(GtkWidget *parent_w, const char **xpm_data, const char *label, GCallback callback, void *callback_data)
 {
 	GtkWidget *button_w;
 	GtkWidget *hbox_w, *hbox2_w;
@@ -218,7 +218,7 @@ gui_button_with_pixbuf_xpm_add(GtkWidget *parent_w, const char **xpm_data, const
 
 /* The toggle button widget */
 GtkWidget *
-gui_toggle_button_add( GtkWidget *parent_w, const char *label, boolean active, void (*callback)( ), void *callback_data )
+gui_toggle_button_add( GtkWidget *parent_w, const char *label, boolean active, GCallback callback, void *callback_data )
 {
 	GtkWidget *tbutton_w;
 
@@ -302,7 +302,7 @@ color_picker_cb(GtkColorButton *colorpicker_w, gpointer data)
  * Changing the color (i.e. pressing OK in the color selection dialog)
  * activates the given callback */
 GtkWidget *
-gui_colorpicker_add( GtkWidget *parent_w, RGBcolor *init_color, const char *title, void (*callback)( ), void *callback_data )
+gui_colorpicker_add( GtkWidget *parent_w, RGBcolor *init_color, const char *title, void (*callback)( RGBcolor *, void * ), void *callback_data )
 {
 	GtkWidget *colorbutton_w;
 
@@ -538,7 +538,7 @@ gui_cursor( GtkWidget *widget, int glyph )
 /* The date edit widget (imported from Gnomeland). The given callback is
  * called whenever the date/time is changed */
 GtkWidget *
-gui_dateedit_add( GtkWidget *parent_w, time_t the_time, void (*callback)( ), void *callback_data )
+gui_dateedit_add( GtkWidget *parent_w, time_t the_time, GCallback callback, void *callback_data )
 {
 	GtkWidget *dateedit_w = gtk_calendar_new();
 
@@ -571,7 +571,7 @@ gui_dateedit_set_time( GtkWidget *dateedit_w, time_t the_time )
 
 /* The entry (text input) widget */
 GtkWidget *
-gui_entry_add( GtkWidget *parent_w, const char *init_text, void (*callback)( ), void *callback_data )
+gui_entry_add( GtkWidget *parent_w, const char *init_text, GCallback callback, void *callback_data )
 {
 	GtkWidget *entry_w;
 
@@ -725,7 +725,7 @@ gui_menu_add( GtkWidget *parent_menu_w, const char *label )
 
 /* Adds a menu item to a menu */
 GtkWidget *
-gui_menu_item_add( GtkWidget *menu_w, const char *label, void (*callback)( ), void *callback_data )
+gui_menu_item_add( GtkWidget *menu_w, const char *label, GCallback callback, void *callback_data )
 {
 	GtkWidget *menu_item_w;
 
@@ -755,7 +755,7 @@ gui_radio_menu_begin( int init_selected )
  * in the group will be "toggled" off. The callback should either watch
  * for this, or do nothing if the widget's "active" flag is FALSE */
 GtkWidget *
-gui_radio_menu_item_add( GtkWidget *menu_w, const char *label, void (*callback)( ), void *callback_data )
+gui_radio_menu_item_add( GtkWidget *menu_w, const char *label, GCallback callback, void *callback_data )
 {
 	static GSList *radio_group;
 	static int init_selected;
@@ -1084,7 +1084,7 @@ gui_widget_packing( GtkWidget *widget, boolean expand, boolean fill, boolean sta
 
 /* Creates a color selection window. OK button activates ok_callback */
 void
-gui_colorsel_window( const char *title, RGBcolor *init_color, void (*ok_callback)( ), void *ok_callback_data )
+gui_colorsel_window( const char *title, RGBcolor *init_color, void (*ok_callback)( RGBcolor *, void * ), void *ok_callback_data )
 {
 	GtkWidget *widget = gtk_color_chooser_dialog_new(title, NULL);
 	GtkColorChooser *chooser = GTK_COLOR_CHOOSER(widget);
@@ -1109,7 +1109,7 @@ gui_colorsel_window( const char *title, RGBcolor *init_color, void (*ok_callback
 /* Creates a base dialog window. close_callback is called when the
  * window is destroyed */
 GtkWidget *
-gui_dialog_window( const char *title, void (*close_callback)( ) )
+gui_dialog_window( const char *title, GCallback close_callback )
 {
 	GtkWidget *window_w;
 
@@ -1155,7 +1155,7 @@ entry_window_cb( GtkWidget *unused, GtkWidget *entry_window_w )
 /* Creates a one-line text-entry window, initialized with the given text
  * string. OK button activates ok_callback */
 GtkWidget *
-gui_entry_window( const char *title, const char *init_text, void (*ok_callback)( ), void *ok_callback_data )
+gui_entry_window( const char *title, const char *init_text, void (*ok_callback)( const char *, void * ), void *ok_callback_data )
 {
 	GtkWidget *entry_window_w;
 	GtkWidget *frame_w;
@@ -1176,7 +1176,7 @@ gui_entry_window( const char *title, const char *init_text, void (*ok_callback)(
 	vbox_w = gui_vbox_add( frame_w, 10 );
 
         /* Text entry widget */
-	entry_w = gui_entry_add( vbox_w, init_text, entry_window_cb, entry_window_w );
+	entry_w = gui_entry_add( vbox_w, init_text, G_CALLBACK(entry_window_cb), entry_window_w );
 	g_object_set_data(G_OBJECT(entry_window_w), "entry_w", entry_w);
 
 	/* Horizontal box for buttons */
@@ -1185,7 +1185,7 @@ gui_entry_window( const char *title, const char *init_text, void (*ok_callback)(
 	gui_box_set_packing( hbox_w, EXPAND, FILL, AT_START );
 
 	/* OK/Cancel buttons */
-	gui_button_add( hbox_w, _("OK"), entry_window_cb, entry_window_w );
+	gui_button_add( hbox_w, _("OK"), G_CALLBACK(entry_window_cb), entry_window_w );
 	vbox_w = gui_vbox_add( hbox_w, 0 ); /* spacer */
 	button_w = gui_button_add( hbox_w, _("Cancel"), NULL, NULL );
 	g_signal_connect_swapped(button_w, "clicked",

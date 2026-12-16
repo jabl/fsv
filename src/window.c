@@ -99,14 +99,14 @@ window_init(GtkApplication *app, gpointer user_data)
 	/* File menu */
 	menu_w = gui_menu_add( menu_bar_w, _("File") );
 	/* File menu items */
-	menu_item_w = gui_menu_item_add( menu_w, _("Change root..."), on_file_change_root_activate, NULL );
+	menu_item_w = gui_menu_item_add( menu_w, _("Change root..."), G_CALLBACK(on_file_change_root_activate), NULL );
 	gui_keybind( menu_item_w, _("^N") );
 	G_LIST_APPEND(sw_widget_list, menu_item_w);
 #if 0
-	gui_menu_item_add( menu_w, _("Save settings"), on_file_save_settings_activate, NULL );
+	gui_menu_item_add( menu_w, _("Save settings"), G_CALLBACK(on_file_save_settings_activate), NULL );
 #endif
 	gui_separator_add( menu_w );
-	menu_item_w = gui_menu_item_add( menu_w, _("Exit"), on_file_exit_activate, NULL );
+	menu_item_w = gui_menu_item_add( menu_w, _("Exit"), G_CALLBACK(on_file_exit_activate), NULL );
 	gui_keybind( menu_item_w, _("^Q") );
 
 	/* Vis menu */
@@ -114,27 +114,27 @@ window_init(GtkApplication *app, gpointer user_data)
 	/* Vis menu items */
 	gui_radio_menu_begin( fsv_mode -1 );
 #if 0 /* DiscV mode needs more work */
-	gui_radio_menu_item_add( menu_w, _("DiscV"), on_vis_discv_activate, NULL );
+	gui_radio_menu_item_add( menu_w, _("DiscV"), G_CALLBACK(on_vis_discv_activate), NULL );
 /* Note: don't forget to remove the "-1" three lines up */
 #endif
-	gui_radio_menu_item_add( menu_w, _("MapV"), on_vis_mapv_activate, NULL );
-	gui_radio_menu_item_add( menu_w, _("TreeV"), on_vis_treev_activate, NULL );
+	gui_radio_menu_item_add( menu_w, _("MapV"), G_CALLBACK(on_vis_mapv_activate), NULL );
+	gui_radio_menu_item_add( menu_w, _("TreeV"), G_CALLBACK(on_vis_treev_activate), NULL );
 
 	/* Color menu */
 	menu_w = gui_menu_add( menu_bar_w, _("Colors") );
 	/* Color menu items */
 	gui_radio_menu_begin( 0 );
-	menu_item_w = gui_radio_menu_item_add( menu_w, _("By node type"), on_color_by_nodetype_activate, NULL );
+	menu_item_w = gui_radio_menu_item_add( menu_w, _("By node type"), G_CALLBACK(on_color_by_nodetype_activate), NULL );
 	G_LIST_APPEND(sw_widget_list, menu_item_w);
 	color_by_nodetype_rmenu_item_w = menu_item_w;
-	menu_item_w = gui_radio_menu_item_add( menu_w, _("By timestamp"), on_color_by_timestamp_activate, NULL );
+	menu_item_w = gui_radio_menu_item_add( menu_w, _("By timestamp"), G_CALLBACK(on_color_by_timestamp_activate), NULL );
 	G_LIST_APPEND(sw_widget_list, menu_item_w);
 	color_by_timestamp_rmenu_item_w = menu_item_w;
-	menu_item_w = gui_radio_menu_item_add( menu_w, _("By wildcards"), on_color_by_wildcards_activate, NULL );
+	menu_item_w = gui_radio_menu_item_add( menu_w, _("By wildcards"), G_CALLBACK(on_color_by_wildcards_activate), NULL );
 	G_LIST_APPEND(sw_widget_list, menu_item_w);
 	color_by_wpattern_rmenu_item_w = menu_item_w;
 	gui_separator_add( menu_w );
-	gui_menu_item_add( menu_w, _("Setup..."), on_color_setup_activate, NULL );
+	gui_menu_item_add( menu_w, _("Setup..."), G_CALLBACK(on_color_setup_activate), NULL );
 
 #ifdef DEBUG
 	/* Debug menu */
@@ -149,9 +149,9 @@ window_init(GtkApplication *app, gpointer user_data)
 	/* Help menu (right-justified) */
 	menu_w = gui_menu_add( menu_bar_w, _("Help") );
 	/* Help menu items */
-	gui_menu_item_add( menu_w, _("Contents..."), on_help_contents_activate, NULL );
+	gui_menu_item_add( menu_w, _("Contents..."), G_CALLBACK(on_help_contents_activate), NULL );
 	gui_separator_add( menu_w );
-	gui_menu_item_add( menu_w, _("About fsv..."), on_help_about_fsv_activate, NULL );
+	gui_menu_item_add( menu_w, _("About fsv..."), G_CALLBACK(on_help_about_fsv_activate), NULL );
 
 	/* Done with the menu bar */
 
@@ -167,19 +167,19 @@ window_init(GtkApplication *app, gpointer user_data)
 	hbox_w = gui_hbox_add( left_vbox_w, 2 );
 
 	/* "back" button */
-	button_w = gui_button_add( hbox_w, NULL, on_back_button_clicked, NULL );
+	button_w = gui_button_add( hbox_w, NULL, G_CALLBACK(on_back_button_clicked), NULL );
 	gui_pixbuf_xpm_add(button_w, back_xpm);
 	G_LIST_APPEND(sw_widget_list, button_w);
 	/* "cd /" button */
-	button_w = gui_button_add( hbox_w, NULL, on_cd_root_button_clicked, NULL );
+	button_w = gui_button_add( hbox_w, NULL, G_CALLBACK(on_cd_root_button_clicked), NULL );
 	gui_pixbuf_xpm_add(button_w, cd_root_xpm);
 	G_LIST_APPEND(sw_widget_list, button_w);
 	/* "cd .." button */
-	button_w = gui_button_add( hbox_w, NULL, on_cd_up_button_clicked, NULL );
+	button_w = gui_button_add( hbox_w, NULL, G_CALLBACK(on_cd_up_button_clicked), NULL );
 	gui_pixbuf_xpm_add(button_w, cd_up_xpm);
 	G_LIST_APPEND(sw_widget_list, button_w);
 	/* "bird's-eye view" toggle button */
-	button_w = gui_toggle_button_add( hbox_w, NULL, FALSE, on_birdseye_view_togglebutton_toggled, NULL );
+	button_w = gui_toggle_button_add( hbox_w, NULL, FALSE, G_CALLBACK(on_birdseye_view_togglebutton_toggled), NULL );
 	gui_pixbuf_xpm_add(button_w, birdseye_view_xpm);
 	G_LIST_APPEND(sw_widget_list, button_w);
 	birdseye_view_tbutton_w = button_w;

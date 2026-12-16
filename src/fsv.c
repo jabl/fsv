@@ -69,13 +69,13 @@ static const char usage_summary[] = __("\n"
 
 /* Helper function for fsv_set_mode( ) */
 static void
-initial_camera_pan( char *mesg )
+initial_camera_pan( void *mesg )
 {
 	/* To prevent root_dnode from appearing twice in a row at
 	 * the bottom of the node history stack */
 	G_LIST_PREPEND(globals.history, NULL);
 
-	if (!strcmp( mesg, "new_fs" )) {
+	if (!strcmp( (const char *)mesg, "new_fs" )) {
 		/* First look at new filesystem */
 		camera_look_at_full( root_dnode, MORPH_SIGMOID, 4.0 );
 	}

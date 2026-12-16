@@ -176,10 +176,12 @@ static const char *spectrum_heat;
 
 /* Callback for the node type color pickers */
 static void
-csdialog_node_type_color_picker_cb( RGBcolor *picked_color, RGBcolor *node_type_color )
+csdialog_node_type_color_picker_cb( RGBcolor *picked_color, gpointer data )
 {
-	/* node_type_color points to the appropriate member of
+	/* data points to the appropriate member of
 	 * csdialog.color_config.by_nodetype.colors[] */
+	RGBcolor *node_type_color = data;
+
 	node_type_color->r = picked_color->r;
 	node_type_color->g = picked_color->g;
 	node_type_color->b = picked_color->b;
@@ -328,10 +330,12 @@ csdialog_time_spectrum_combobox_changed(GtkComboBox *cbox, gpointer user_data)
 
 /* Callback for the spectrum's color picker buttons */
 static void
-csdialog_time_color_picker_cb( RGBcolor *picked_color, RGBcolor *end_color )
+csdialog_time_color_picker_cb( RGBcolor *picked_color, gpointer data )
 {
-	/* end_color points to either old_color or new_color in
+	/* data points to either old_color or new_color in
 	 * csdialog.color_config.by_timestamp */
+	RGBcolor *end_color = data;
+
 	end_color->r = picked_color->r;
 	end_color->g = picked_color->g;
 	end_color->b = picked_color->b;
@@ -499,10 +503,12 @@ csdialog_wpattern_list_populate( void )
 /* Callback for the color selection dialog popped up by clicking on a
  * color bar in the wildcard pattern list */
 static void
-csdialog_wpattern_color_selection_cb( RGBcolor *selected_color, RGBcolor *wpattern_color )
+csdialog_wpattern_color_selection_cb( RGBcolor *selected_color, gpointer data )
 {
-	/* wpattern_color points to the appropriate color record
-	 * somewhere inside csdialog.color_config.by_wpattern */
+	/* data points to the appropriate color record somewhere
+	 * inside csdialog.color_config.by_wpattern */
+	RGBcolor *wpattern_color = data;
+
 	wpattern_color->r = selected_color->r;
 	wpattern_color->g = selected_color->g;
 	wpattern_color->b = selected_color->b;
@@ -632,8 +638,9 @@ csdialog_wpattern_list_drag_cb( GtkWidget *unused1, GdkDragContext *unused2, int
 /* Callback for the color selection dialog popped up by the "New color"
  * button */
 static void
-csdialog_wpattern_new_color_selection_cb( RGBcolor *selected_color, struct WPListRowData *row_data )
+csdialog_wpattern_new_color_selection_cb( RGBcolor *selected_color, gpointer data )
 {
+	struct WPListRowData *row_data = data;
 	struct WPatternGroup *wpgroup;
 	boolean place_before_existing_group = FALSE;
 
@@ -678,8 +685,9 @@ csdialog_wpattern_new_color_selection_cb( RGBcolor *selected_color, struct WPLis
 
 /* Callback for the wildcard pattern edit subdialog */
 static void
-csdialog_wpattern_edit_cb( const char *input_text, struct WPListRowData *row_data )
+csdialog_wpattern_edit_cb( const char *input_text, gpointer data )
 {
+	struct WPListRowData *row_data = data;
 	GList *l; /* for debugging */
 	char *wpattern;
 
@@ -925,10 +933,10 @@ dialog_color_setup( void )
 	label_w = gui_label_add( hbox2_w, _("Color by:") );
 	gui_widget_packing( label_w, NO_EXPAND, NO_FILL, AT_END );
 	/* Old date edit widget */
-	csdialog.time.old_dateedit_w = gui_dateedit_add( NULL, csdialog.color_config.by_timestamp.old_time, csdialog_time_edit_cb, NULL );
+	csdialog.time.old_dateedit_w = gui_dateedit_add( NULL, csdialog.color_config.by_timestamp.old_time, G_CALLBACK(csdialog_time_edit_cb), NULL );
         gui_table_attach( table_w, csdialog.time.old_dateedit_w, 1, 2, 0, 1 );
 	/* New date edit widget */
-	csdialog.time.new_dateedit_w = gui_dateedit_add( NULL, csdialog.color_config.by_timestamp.new_time, csdialog_time_edit_cb, NULL );
+	csdialog.time.new_dateedit_w = gui_dateedit_add( NULL, csdialog.color_config.by_timestamp.new_time, G_CALLBACK(csdialog_time_edit_cb), NULL );
         gui_table_attach( table_w, csdialog.time.new_dateedit_w, 1, 2, 1, 2 );
 	/* Timestamp selection option menu */
 	optmenu_w = gtk_combo_box_text_new();
@@ -1007,12 +1015,12 @@ dialog_color_setup( void )
 
         /* Action buttons */
 	vbox_w = gui_vbox_add( hbox_w, 0 );
-	csdialog.wpattern.new_color_button_w = gui_button_add( vbox_w, _("New color"), csdialog_wpattern_button_cb, NULL );
+	csdialog.wpattern.new_color_button_w = gui_button_add( vbox_w, _("New color"), G_CALLBACK(csdialog_wpattern_button_cb), NULL );
 	gui_separator_add( vbox_w );
-	csdialog.wpattern.edit_pattern_button_w = gui_button_add( vbox_w, _("Edit pattern"), csdialog_wpattern_button_cb, NULL );
+	csdialog.wpattern.edit_pattern_button_w = gui_button_add( vbox_w, _("Edit pattern"), G_CALLBACK(csdialog_wpattern_button_cb), NULL );
 	gtk_widget_set_sensitive( csdialog.wpattern.edit_pattern_button_w, FALSE );
         gui_separator_add( vbox_w );
-	csdialog.wpattern.delete_button_w = gui_button_add( vbox_w, _("Delete"), csdialog_wpattern_button_cb, NULL );
+	csdialog.wpattern.delete_button_w = gui_button_add( vbox_w, _("Delete"), G_CALLBACK(csdialog_wpattern_button_cb), NULL );
 	gtk_widget_set_sensitive( csdialog.wpattern.delete_button_w, FALSE );
 
 	csdialog.wpattern.row_is_being_dragged = FALSE;
@@ -1025,9 +1033,9 @@ dialog_color_setup( void )
 	gui_box_set_packing( hbox_w, EXPAND, FILL, AT_START );
 
 	/* OK and Cancel buttons */
-	gui_button_with_pixbuf_xpm_add(hbox_w, button_ok_xpm, _("OK"), csdialog_ok_button_cb, window_w);
+	gui_button_with_pixbuf_xpm_add(hbox_w, button_ok_xpm, _("OK"), G_CALLBACK(csdialog_ok_button_cb), window_w);
 	gui_hbox_add( hbox_w, 0 ); /* spacer */
-	gui_button_with_pixbuf_xpm_add(hbox_w, button_cancel_xpm, _("Cancel"), close_cb, window_w);
+	gui_button_with_pixbuf_xpm_add(hbox_w, button_cancel_xpm, _("Cancel"), G_CALLBACK(close_cb), window_w);
 
 	/* Set page to current color mode */
 	gtk_notebook_set_current_page( GTK_NOTEBOOK(csdialog.notebook_w), color_mode );
@@ -1333,7 +1341,7 @@ dialog_node_properties( GNode *node )
 
 		/* Button to point camera at target node (if present) */
 		hbox_w = gui_hbox_add( vbox_w, 10 );
-		button_w = gui_button_add( hbox_w, _("Look at target node"), look_at_target_node_cb, target_node );
+		button_w = gui_button_add( hbox_w, _("Look at target node"), G_CALLBACK(look_at_target_node_cb), target_node );
 		gui_widget_packing( button_w, EXPAND, NO_FILL, AT_START );
 		gtk_widget_set_sensitive( button_w, target_node != NULL );
 		g_signal_connect(G_OBJECT(button_w), "clicked", G_CALLBACK(close_cb), window_w);
@@ -1346,7 +1354,7 @@ dialog_node_properties( GNode *node )
 	}
 
 	/* Close button */
-	button_w = gui_button_add( main_vbox_w, _("Close"), close_cb, window_w );
+	button_w = gui_button_add( main_vbox_w, _("Close"), G_CALLBACK(close_cb), window_w );
 
 	xfree( proptext );
 
@@ -1423,16 +1431,16 @@ context_menu( GNode *node)
 	popup_menu_w = gtk_menu_new( );
 	if (NODE_IS_DIR(node)) {
 		if (dirtree_entry_expanded( node ))
-			gui_menu_item_add( popup_menu_w, _("Collapse"), collapse_cb, node );
+			gui_menu_item_add( popup_menu_w, _("Collapse"), G_CALLBACK(collapse_cb), node );
 		else {
-			gui_menu_item_add( popup_menu_w, _("Expand"), expand_cb, node );
+			gui_menu_item_add( popup_menu_w, _("Expand"), G_CALLBACK(expand_cb), node );
 			if (DIR_NODE_DESC(node)->subtree.counts[NODE_DIRECTORY] > 0)
-				gui_menu_item_add( popup_menu_w, _("Expand all"), expand_recursive_cb, node );
+				gui_menu_item_add( popup_menu_w, _("Expand all"), G_CALLBACK(expand_recursive_cb), node );
 		}
 	}
 	if (node != globals.current_node)
-		gui_menu_item_add( popup_menu_w, _("Look at"), look_at_cb, node );
-	gui_menu_item_add( popup_menu_w, _("Properties"), properties_cb, node );
+		gui_menu_item_add( popup_menu_w, _("Look at"), G_CALLBACK(look_at_cb), node );
+	gui_menu_item_add( popup_menu_w, _("Properties"), G_CALLBACK(properties_cb), node );
 
 	gtk_menu_popup_at_pointer(GTK_MENU(popup_menu_w), NULL);
 }
