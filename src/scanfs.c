@@ -352,6 +352,13 @@ scanfs( const char *dir )
 	/* Let the disk thrashing begin */
 	process_dir( root_dir, root_dnode );
 
+	/* The root directory's tree entry was created before its
+	 * contents were scanned, so it could not be expanded at that
+	 * point (a GtkTreeView row can only be expanded once it has
+	 * children in the view). Expand it now, as intended by the
+	 * initial "expanded" flag in dirtree_entry_new( ) */
+	dirtree_entry_expand( root_dnode );
+
 	/* GUI stuff again */
 	g_source_remove( handler_id );
 	window_statusbar( SB_RIGHT, "" );

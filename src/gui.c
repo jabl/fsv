@@ -474,6 +474,7 @@ gui_tree_node_add( GtkWidget *tree_w, GtkTreePath *parent, Icon icon_pair[2], co
 
 	GtkTreeIter it;
 	GtkTreeIter parent_it;
+	GtkTreePath *path;
 	if (parent && gtk_tree_model_get_iter (model, &parent_it, parent))
 		gtk_tree_store_append(store, &it, &parent_it);
 	else
@@ -481,7 +482,12 @@ gui_tree_node_add( GtkWidget *tree_w, GtkTreePath *parent, Icon icon_pair[2], co
 
 	gtk_tree_store_set(store, &it, DIRTREE_NAME_COLUMN, text, DIRTREE_NODE_COLUMN, data, -1);
 
-	return gtk_tree_model_get_path(model, &it);
+	path = gtk_tree_model_get_path(model, &it);
+	/* Unlike the old GtkCTree, GtkTreeView does not expand new rows
+	 * by default, so do it explicitly here */
+	if (expanded)
+		gtk_tree_view_expand_row(GTK_TREE_VIEW(tree_w), path, FALSE);
+	return path;
 }
 
 
